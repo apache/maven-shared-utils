@@ -20,9 +20,7 @@ package org.apache.maven.shared.utils.io;
 
 import java.io.BufferedOutputStream;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
-import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
@@ -31,6 +29,7 @@ import java.io.OutputStream;
 import java.io.Reader;
 import java.io.StringReader;
 import java.io.Writer;
+import java.net.URI;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -166,7 +165,7 @@ public class FileUtilsTest {
     @Test
     public void toFile3() throws Exception {
         assertNull(FileUtils.toFile(null));
-        assertNull(FileUtils.toFile(new URL("https://jakarta.apache.org")));
+        assertNull(FileUtils.toFile(URI.create("https://jakarta.apache.org").toURL()));
     }
 
     @Test
@@ -275,7 +274,7 @@ public class FileUtilsTest {
         FileUtils.copyURLToFile(requireNonNull(getClass().getResource(resourceName)), file);
 
         // Tests that resource was copied correctly
-        try (FileInputStream fis = new FileInputStream(file)) {
+        try (InputStream fis = Files.newInputStream(file.toPath())) {
             assertTrue(
                     IOUtil.contentEquals(requireNonNull(getClass().getResourceAsStream(resourceName)), fis),
                     "Content is not equal.");
@@ -805,7 +804,7 @@ public class FileUtilsTest {
     @Test
     public void fileReadWithDefaultEncoding() throws Exception {
         File file = new File(tempFolder, "read.obj");
-        FileOutputStream out = new FileOutputStream(file);
+        OutputStream out = Files.newOutputStream(file.toPath());
         byte[] text = "Hello /u1234".getBytes();
         out.write(text);
         out.close();
@@ -817,7 +816,7 @@ public class FileUtilsTest {
     @Test
     public void fileReadWithEncoding() throws Exception {
         File file = new File(tempFolder, "read.obj");
-        FileOutputStream out = new FileOutputStream(file);
+        OutputStream out = Files.newOutputStream(file.toPath());
         byte[] text = "Hello /u1234".getBytes(StandardCharsets.UTF_8);
         out.write(text);
         out.close();
