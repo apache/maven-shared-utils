@@ -23,6 +23,7 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
+import java.nio.file.Files;
 import java.util.Properties;
 
 /**
@@ -144,7 +145,7 @@ public class PropertyUtils {
     public static Properties loadOptionalProperties(final File file) {
         Properties properties = new Properties();
         if (file != null) {
-            try (InputStream in = new FileInputStream(file)) {
+            try (InputStream in = Files.newInputStream(file.toPath())) {
                 properties.load(in);
             } catch (IllegalArgumentException | IOException ex) {
                 // ignore and return empty properties

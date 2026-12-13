@@ -27,6 +27,7 @@ import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
+import java.net.URI;
 import java.net.URL;
 import java.nio.file.Files;
 import java.util.Properties;
@@ -61,7 +62,7 @@ public class PropertyUtilsTest {
 
     @Test
     public void loadOptionalPropertiesIoException() throws Exception {
-        URL url = new URL("https://nonesuch12344.foo.bar.com");
+        URL url = URI.create("https://nonesuch12344.foo.bar.com").toURL();
         assertEquals(new Properties(), PropertyUtils.loadOptionalProperties(url));
     }
 
