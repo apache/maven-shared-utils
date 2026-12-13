@@ -21,8 +21,6 @@ package org.apache.maven.shared.utils.io;
 import java.io.BufferedOutputStream;
 import java.io.File;
 import java.io.FileNotFoundException;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -31,6 +29,7 @@ import java.io.StringReader;
 import java.io.Writer;
 import java.net.URI;
 import java.net.URL;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -519,7 +518,7 @@ public class FileUtilsTest {
 
     private File write(String name, long lastModified, String text) throws IOException {
         final File file = new File(tempFolder, name);
-        try (Writer writer = new FileWriter(file)) {
+        try (Writer writer = Files.newBufferedWriter(file.toPath(), Charset.defaultCharset())) {
             writer.write(text);
         }
         assertTrue(file.setLastModified(lastModified));
@@ -528,7 +527,7 @@ public class FileUtilsTest {
     }
 
     private static void assertFileContent(File file, String expected) throws IOException {
-        try (Reader in = new FileReader(file)) {
+        try (Reader in = Files.newBufferedReader(file.toPath(), Charset.defaultCharset())) {
             assertEquals(expected, IOUtils.toString(in), "Expected " + file.getPath() + " to contain: " + expected);
         }
     }
