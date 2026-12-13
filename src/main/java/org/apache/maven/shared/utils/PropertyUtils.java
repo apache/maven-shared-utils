@@ -54,7 +54,7 @@ public class PropertyUtils {
      *             instead of an empty {@code Properties} instance when the given {@code URL} is {@code null}.
      */
     @Deprecated
-    public static java.util.Properties loadProperties(URL url) {
+    public static Properties loadProperties(URL url) {
         try (InputStream in = url.openStream()) {
             return loadProperties(in);
         } catch (Exception e) {
