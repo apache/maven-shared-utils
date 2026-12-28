@@ -347,6 +347,44 @@ public class FileUtilsTest {
     }
 
     @Test
+    public void cleanDirectoryRejectsSymbolicLink() throws Exception {
+        assumeFalse(Os.isFamily(Os.FAMILY_WINDOWS));
+        File target = new File(tempFolder, "target");
+        assertTrue(target.mkdir());
+        File file = new File(target, "file.txt");
+        assertTrue(file.createNewFile());
+        File link = new File(tempFolder, "link");
+        Files.createSymbolicLink(link.toPath(), target.toPath());
+
+        assertThrows(IllegalArgumentException.class, () -> FileUtils.cleanDirectory(link));
+
+        assertTrue(file.exists(), "the content of the link target is kept");
+    }
+
+    @Test
+    public void deleteDirectoryKeepsTargetOfLinkThatCannotBeDeleted() throws Exception {
+        assumeFalse(Os.isFamily(Os.FAMILY_WINDOWS));
+        File target = new File(tempFolder, "target");
+        assertTrue(target.mkdir());
+        File file = new File(target, "file.txt");
+        assertTrue(file.createNewFile());
+        File parent = new File(tempFolder, "parent");
+        assertTrue(parent.mkdir());
+        File link = new File(parent, "link");
+        Files.createSymbolicLink(link.toPath(), target.toPath());
+        assertTrue(parent.setWritable(false));
+        try {
+            assumeFalse(Files.isWritable(parent.toPath()), "root can write anyway");
+
+            assertThrows(IOException.class, () -> FileUtils.deleteDirectory(link));
+
+            assertTrue(file.exists(), "the content of the link target is kept");
+        } finally {
+            parent.setWritable(true);
+        }
+    }
+
+    @Test
     public void copyFileCopiesDanglingSymbolicLink() throws Exception {
         assumeFalse(Os.isFamily(Os.FAMILY_WINDOWS));
         File link = new File(tempFolder, "dangling");
